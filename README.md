@@ -138,3 +138,7 @@ See [CUSTOMER_FEEDBACK.md](./CUSTOMER_FEEDBACK.md) for a chronological, implemen
 ## Optional feature configuration (phases 1–4)
 
 Super Admin can save per-store optional feature flags in `store_feature_settings` (migration 019, hardened by 020; Ice Temples catalog extended by 021). Missing rows default to enabled. Flags are **configuration only** and are not enforced by POS UI or database transactions yet. Ice Temples optional switches include delivery tracking, stock movement history, daily sales trend and production-vs-sales chart, alongside shared expense tracking, receivables and production tracking. Core ice checkout, customer pricing, inventory integrity, payments, returns and audit trails are not independently disableable. Test permissions and UX on QA Sandbox before enforcing any flag.
+
+## Phase 5: Universal feature registry
+
+`src/lib/feature-registry.ts` inventories implemented capabilities across general POS and Ice Temples, grouped by category and classified as protected core or configurable optional. The Super Admin Feature Management panel displays the full catalog in an expandable section. Optional registry keys are validated by unit tests against `OPTIONAL_FEATURES`; only existing optional keys can be saved to the database. The registry is descriptive, **not feature enforcement**. A feature being cataloged does not imply it is compatible with every store or business model. Core checkout, payment integrity, inventory, and store isolation cannot be disabled. Existing settings and customer data are unchanged.
