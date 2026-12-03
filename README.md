@@ -134,3 +134,7 @@ Inventory now shows total, out-of-stock and low-stock product counts with All / 
 ## Customer feedback and product decision history
 
 See [CUSTOMER_FEEDBACK.md](./CUSTOMER_FEEDBACK.md) for a chronological, implementation-linked record of real-store feedback, decisions, deployment verification and open follow-ups. Preserve customer data and do not confuse a successful Vercel build with authenticated functional testing.
+
+## Optional feature configuration (phases 1–4)
+
+Super Admin can save per-store optional feature flags in `store_feature_settings` (migration 019, hardened by 020; Ice Temples catalog extended by 021). Missing rows default to enabled. Flags are **configuration only** and are not enforced by POS UI or database transactions yet. Ice Temples optional switches include delivery tracking, stock movement history, daily sales trend and production-vs-sales chart, alongside shared expense tracking, receivables and production tracking. Core ice checkout, customer pricing, inventory integrity, payments, returns and audit trails are not independently disableable. Test permissions and UX on QA Sandbox before enforcing any flag.
