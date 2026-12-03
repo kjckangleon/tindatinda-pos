@@ -6,7 +6,11 @@ export const OPTIONAL_FEATURES = [
  {key:'receivables',label:'Unpaid sales & collections'},
  {key:'advanced_analytics',label:'Advanced analytics'},
  {key:'barcode_scanner',label:'Barcode scanner'},
- {key:'production_tracking',label:'Production tracking'},
+ {key:'production_tracking',label:'Ice production tracking'},
+ {key:'ice_delivery_tracking',label:'Ice delivery tracking'},
+ {key:'ice_stock_history',label:'Ice stock movement history'},
+ {key:'ice_sales_trends',label:'Ice daily sales trend'},
+ {key:'ice_production_comparison',label:'Ice production vs sales chart'},
 ] as const;
 export type OptionalFeatureKey=typeof OPTIONAL_FEATURES[number]['key'];
 export type FeatureRow={feature_key:string;enabled:boolean};
