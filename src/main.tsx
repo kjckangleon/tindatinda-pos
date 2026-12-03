@@ -9,6 +9,7 @@ import PlatformAudit from './PlatformAudit';
 import { resolveAdminRole } from './lib/admin-role';
 import { CameraBarcodeScanner } from './CameraBarcodeScanner';
 import { SalesReports } from './SalesReports';
+import {OPTIONAL_FEATURES,useStoreFeatures} from './lib/store-features';
 const url=import.meta.env.VITE_SUPABASE_URL as string|undefined;
 const key=import.meta.env.VITE_SUPABASE_ANON_KEY as string|undefined;
 const supabase=url&&key?createClient(url,key):null;
@@ -54,6 +55,7 @@ const [user,setUser]=useState<User|null>(null),[loading,setLoading]=useState(tru
 const [shops,setShops]=useState<Shop[]>([]),[shop,setShop]=useState(''),[admin,setAdmin]=useState(false),[tab,setTab]=useState('pos'),[products,setProducts]=useState<Product[]>([]),[cart,setCart]=useState<CartLine[]>([]),[scan,setScan]=useState(''),[search,setSearch]=useState(''),[paid,setPaid]=useState(''),[sales,setSales]=useState<{id:string;total_cents:number;created_at:string}[]>([]);
 const [userEmail,setUserEmail]=useState(''),[userPassword,setUserPassword]=useState(''),[userStore,setUserStore]=useState(''),[userRole,setUserRole]=useState('cashier');
 const [canManageStaff,setCanManageStaff]=useState(false);
+const {features:storeFeatures,status:featureStatus}=useStoreFeatures(supabase,shop,user?.id);
 const [mySubscription,setMySubscription]=useState<{plan:string;expires_at:string|null}|null>(null);
 const [subChecked,setSubChecked]=useState(false);
 const [clock,setClock]=useState(Date.now());
