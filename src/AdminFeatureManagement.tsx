@@ -1,6 +1,7 @@
 import React,{useEffect,useMemo,useState} from 'react';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import {OPTIONAL_FEATURES,type OptionalFeatureKey} from './lib/store-features';
+import {FEATURE_REGISTRY,FEATURE_CATEGORIES} from './lib/feature-registry';
 
 type Values=Record<OptionalFeatureKey,boolean>;
 const defaults=():Values=>Object.fromEntries(OPTIONAL_FEATURES.map(f=>[f.key,true])) as Values;
@@ -58,11 +59,21 @@ export default function AdminFeatureManagement({client,storeId,storeName,userId}
  }
  return <section className="panel">
   <h2>Feature Management</h2>
+  <p className="muted small">Catalog: {FEATURE_REGISTRY.length} implemented capabilities ({FEATURE_REGISTRY.filter(f=>f.kind==='optional').length} configurable; {FEATURE_REGISTRY.filter(f=>f.kind==='core').length} protected core). Switches below remain configuration-only until enforcement is tested.</p>
   <p className="muted small">Super Admin only · {storeName||'Select a store'}. Configure optional modules here. These settings are <strong>not enforced</strong> yet, so existing customers retain their current access.</p>
   {status==='loading'?<p className="muted">Loading feature settings…</p>:status==='error'?<p role="alert" className="error">{message||'Select a store to manage features.'}</p>:<>
    {OPTIONAL_FEATURES.map((f,index)=><React.Fragment key={f.key}>{index===0&&<h3>General optional modules</h3>}{index===4&&<h3>Ice Temples optional modules</h3>}<label className="item" style={{cursor:busy?'wait':'pointer',gap:12}}>
     <span>{f.label}</span><span style={{display:'flex',alignItems:'center',gap:8}}><span className="muted small">{draft[f.key]?'Enabled':'Disabled'}</span><input type="checkbox" aria-label={f.label} checked={draft[f.key]} disabled={busy} onChange={e=>{setDraft(p=>({...p,[f.key]:e.target.checked}));setMessage('')}}/></span>
    </label></React.Fragment>)}
+   <details style={{marginTop:18}}><summary style={{cursor:'pointer',fontWeight:600}}>View complete implemented feature catalog</summary>
+    <p className="muted small">Core capabilities cannot be disabled. Optional capabilities are configured above. Features are not yet automatically portable to other business workflows.</p>
+    {FEATURE_CATEGORIES.map(category=><div key={category}><h3>{category}</h3>
+     {FEATURE_REGISTRY.filter(f=>f.category===category).map(f=><div className="item" key={f.key} style={{display:'flex',justifyContent:'space-between',gap:12}}>
+      <div><strong>{f.label}</strong><div className="muted small">{f.description}</div>{f.requires?.length?<div className="muted small">Requires: {f.requires.join(', ')}</div>:null}</div>
+      <span className="muted small">{f.kind==='core'?'Protected core':'Configurable'}</span>
+     </div>)}
+    </div>)}
+   </details>
    <div style={{display:'flex',gap:10,flexWrap:'wrap',marginTop:16}}>
     <button type="button" className="primary" disabled={!dirty||busy} onClick={()=>void save()}>{busy?'Saving…':'Save Changes'}</button>
     <button type="button" disabled={!dirty||busy} onClick={()=>{setDraft({...saved});setMessage('Changes discarded.')}}>Discard</button>
