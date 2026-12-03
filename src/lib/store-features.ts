@@ -9,7 +9,14 @@ export const OPTIONAL_FEATURES = [
  {key:'production_tracking',label:'Production tracking'},
 ] as const;
 export type OptionalFeatureKey=typeof OPTIONAL_FEATURES[number]['key'];
-type FeatureRow={feature_key:string;enabled:boolean};
+export type FeatureRow={feature_key:string;enabled:boolean};
+export function resolveStoreFeatures(rows:readonly FeatureRow[]):Record<OptionalFeatureKey,boolean>{
+ const values=Object.fromEntries(OPTIONAL_FEATURES.map(({key})=>[key,true])) as Record<OptionalFeatureKey,boolean>;
+ for(const row of rows){
+  if(OPTIONAL_FEATURES.some(f=>f.key===row.feature_key)&&typeof row.enabled==='boolean')values[row.feature_key as OptionalFeatureKey]=row.enabled;
+ }
+ return values;
+}
 
 /**
  * Phase 2: read-only integration. All features remain available regardless of
@@ -31,6 +38,6 @@ export function useStoreFeatures(client:SupabaseClient|null,storeId:string,userI
   });
   return()=>{active=false};
  },[client,storeId,userId]);
- const features=Object.fromEntries(OPTIONAL_FEATURES.map(({key})=>[key,rows.find(row=>row.feature_key===key)?.enabled??true])) as Record<OptionalFeatureKey,boolean>;
+ const features=resolveStoreFeatures(rows);
  return {features,status};
 }
