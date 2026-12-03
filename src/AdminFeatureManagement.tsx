@@ -22,7 +22,7 @@ export default function AdminFeatureManagement({client,storeId,storeName,userId}
    if(!active)return;
    if(error){setStatus('error');setMessage('Unable to load feature settings: '+error.message);return}
    const values=defaults();
-   for(const row of data??[]){if(Object.hasOwn(values,row.feature_key))values[row.feature_key as OptionalFeatureKey]=row.enabled}
+   for(const row of data??[]){if(Object.prototype.hasOwnProperty.call(values,row.feature_key))values[row.feature_key as OptionalFeatureKey]=row.enabled}
    setSaved(values);setDraft({...values});setStatus('ready');
   });
   return()=>{active=false};
@@ -42,7 +42,7 @@ export default function AdminFeatureManagement({client,storeId,storeName,userId}
   const {data:current,error:readError}=await client.from('store_feature_settings').select('feature_key,enabled').eq('store_id',storeId);
   if(readError){setMessage('Could not verify current settings: '+readError.message);setBusy(false);return}
   const latest=defaults();
-  for(const row of current??[]){if(Object.hasOwn(latest,row.feature_key))latest[row.feature_key as OptionalFeatureKey]=row.enabled}
+  for(const row of current??[]){if(Object.prototype.hasOwnProperty.call(latest,row.feature_key))latest[row.feature_key as OptionalFeatureKey]=row.enabled}
   if(!equal(latest,saved)){setSaved(latest);setDraft(latest);setMessage('Settings changed elsewhere. Reloaded the latest values; please review again.');setBusy(false);return}
   const changed=OPTIONAL_FEATURES.filter(f=>saved[f.key]!==draft[f.key]);
   const {error}=await client.from('store_feature_settings').upsert(changed.map(f=>({store_id:storeId,feature_key:f.key,enabled:draft[f.key],updated_by:userId,updated_at:new Date().toISOString()})),{onConflict:'store_id,feature_key'});
@@ -51,7 +51,7 @@ export default function AdminFeatureManagement({client,storeId,storeName,userId}
   const {data:verified,error:verifyError}=await client.from('store_feature_settings').select('feature_key,enabled').eq('store_id',storeId);
   if(verifyError){setMessage('Saved, but verification failed. Reload before making further changes.');setStatus('error');setBusy(false);return}
   const next=defaults();
-  for(const row of verified??[]){if(Object.hasOwn(next,row.feature_key))next[row.feature_key as OptionalFeatureKey]=row.enabled}
+  for(const row of verified??[]){if(Object.prototype.hasOwnProperty.call(next,row.feature_key))next[row.feature_key as OptionalFeatureKey]=row.enabled}
   setSaved(next);setDraft({...next});
   setMessage(equal(next,draft)?'Feature settings saved. No customer access changes are enforced yet.':'Some values differ from the request. Please review.');
   setBusy(false);
