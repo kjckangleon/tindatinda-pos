@@ -12,6 +12,7 @@ export const FEATURE_REGISTRY:readonly FeatureEntry[]=[
  {key:'ice_pack_inventory',label:'Ice pack inventory',category:'Inventory',kind:'core',description:'Pack-size inventory and adjustments',source:'src/IceTemples.tsx'},
  {key:'ice_customer_pricing',label:'Customer-specific ice pricing',category:'Customers',kind:'core',description:'Ice customer directory and negotiated price per kilogram',source:'src/IceTemples.tsx'},
  {key:'payment_integrity',label:'Payment record integrity',category:'Payments',kind:'core',description:'Recorded payments and consistent balances',source:'src/IceReceivables.tsx; database RPCs'},
+ {key:'online_storefront',label:'Online storefront',category:'Sales',kind:'optional',description:'Public product catalog with tenant branding and explicit product publishing; online checkout not yet supported',source:'src/Storefront.tsx; src/StorefrontSettings.tsx'},
  {key:'expense_tracking',label:'Expense tracking',category:'Operations',kind:'optional',description:'Daily expenses and history',source:'src/IceExpenses.tsx'},
  {key:'receivables',label:'Unpaid sales & collections',category:'Payments',kind:'optional',description:'Outstanding balances, collections and payment history',source:'src/IceReceivables.tsx',requires:['payment_integrity']},
  {key:'advanced_analytics',label:'Advanced analytics',category:'Reports',kind:'optional',description:'Sales reporting and aggregated analytics',source:'src/SalesReports.tsx'},
