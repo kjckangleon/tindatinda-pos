@@ -4,7 +4,7 @@ import {OPTIONAL_FEATURES,type OptionalFeatureKey} from './lib/store-features';
 import {FEATURE_REGISTRY,FEATURE_CATEGORIES} from './lib/feature-registry';
 
 type Values=Record<OptionalFeatureKey,boolean>;
-const defaults=():Values=>Object.fromEntries(OPTIONAL_FEATURES.map(f=>[f.key,true])) as Values;
+const defaults=():Values=>Object.fromEntries(OPTIONAL_FEATURES.map(f=>[f.key,f.key!=='online_storefront'])) as Values;
 const equal=(a:Values,b:Values)=>OPTIONAL_FEATURES.every(f=>a[f.key]===b[f.key]);
 
 /** Super Admin configuration editor. This does not enforce feature restrictions. */
@@ -32,8 +32,8 @@ export default function AdminFeatureManagement({client,storeId,storeName,userId}
   if(status!=='ready'||busy||!dirty||!storeId)return;
   const disabled=OPTIONAL_FEATURES.filter(f=>saved[f.key]&&!draft[f.key]).map(f=>f.label);
   const prompt=disabled.length
-   ?'Disable '+disabled.join(', ')+' for '+storeName+'? Settings will be saved but NOT enforced in the POS until a future rollout. Existing data will remain intact.'
-   :'Save feature settings for '+storeName+'? This does not yet change which modules customers can access.';
+   ?'Disable '+disabled.join(', ')+' for '+storeName+'? Other settings are not enforced in the POS. Online storefront visibility is enforced separately; existing POS access remains intact. Existing data will remain intact.'
+   :'Save feature settings for '+storeName+'? Online storefront visibility is enforced separately; other POS modules remain unchanged.';
   if(!window.confirm(prompt))return;
   setBusy(true);setMessage('');
   // Verify admin permission at save time. RLS also restricts writes to platform admins.
@@ -54,15 +54,15 @@ export default function AdminFeatureManagement({client,storeId,storeName,userId}
   const next=defaults();
   for(const row of verified??[]){if(Object.prototype.hasOwnProperty.call(next,row.feature_key))next[row.feature_key as OptionalFeatureKey]=row.enabled}
   setSaved(next);setDraft({...next});
-  setMessage(equal(next,draft)?'Feature settings saved. No customer access changes are enforced yet.':'Some values differ from the request. Please review.');
+  setMessage(equal(next,draft)?'Feature settings saved. Storefront visibility uses this setting; other POS modules are not enforced yet.':'Some values differ from the request. Please review.');
   setBusy(false);
  }
  return <section className="panel">
   <h2>Feature Management</h2>
-  <p className="muted small">Catalog: {FEATURE_REGISTRY.length} implemented capabilities ({FEATURE_REGISTRY.filter(f=>f.kind==='optional').length} configurable; {FEATURE_REGISTRY.filter(f=>f.kind==='core').length} protected core). Switches below remain configuration-only until enforcement is tested.</p>
-  <p className="muted small">Super Admin only · {storeName||'Select a store'}. Configure optional modules here. These settings are <strong>not enforced</strong> yet, so existing customers retain their current access.</p>
+  <p className="muted small">Catalog: {FEATURE_REGISTRY.length} implemented capabilities ({FEATURE_REGISTRY.filter(f=>f.kind==='optional').length} configurable; {FEATURE_REGISTRY.filter(f=>f.kind==='core').length} protected core). Online storefront visibility is enforced; other POS module switches remain configuration-only.</p>
+  <p className="muted small">Super Admin only · {storeName||'Select a store'}. Configure optional modules here. Only the online storefront setting controls public visibility. Other switches are <strong>not enforced</strong> yet; POS access remains unchanged.</p>
   {status==='loading'?<p className="muted">Loading feature settings…</p>:status==='error'?<p role="alert" className="error">{message||'Select a store to manage features.'}</p>:<>
-   {OPTIONAL_FEATURES.map((f,index)=><React.Fragment key={f.key}>{index===0&&<h3>General optional modules</h3>}{index===4&&<h3>Ice Temples optional modules</h3>}<label className="item" style={{cursor:busy?'wait':'pointer',gap:12}}>
+   {OPTIONAL_FEATURES.map((f,index)=><React.Fragment key={f.key}>{index===0&&<h3>General optional modules</h3>}{index===5&&<h3>Ice Temples optional modules</h3>}<label className="item" style={{cursor:busy?'wait':'pointer',gap:12}}>
     <span>{f.label}</span><span style={{display:'flex',alignItems:'center',gap:8}}><span className="muted small">{draft[f.key]?'Enabled':'Disabled'}</span><input type="checkbox" aria-label={f.label} checked={draft[f.key]} disabled={busy} onChange={e=>{setDraft(p=>({...p,[f.key]:e.target.checked}));setMessage('')}}/></span>
    </label></React.Fragment>)}
    <details style={{marginTop:18}}><summary style={{cursor:'pointer',fontWeight:600}}>View complete implemented feature catalog</summary>
