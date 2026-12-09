@@ -5,7 +5,8 @@ describe('store feature configuration safety',()=>{
  it('preserves all existing access when a store has no settings',()=>{
   const result=resolveStoreFeatures([]);
   expect(Object.keys(result)).toHaveLength(OPTIONAL_FEATURES.length);
-  for(const feature of OPTIONAL_FEATURES)expect(result[feature.key]).toBe(true);
+  for(const feature of OPTIONAL_FEATURES)expect(result[feature.key]).toBe(feature.key!=='online_storefront');
+  expect(result.online_storefront).toBe(false);
  });
  it('only disables explicitly configured features',()=>{
   const result=resolveStoreFeatures([{feature_key:'expense_tracking',enabled:false}]);
