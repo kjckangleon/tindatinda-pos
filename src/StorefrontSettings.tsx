@@ -10,7 +10,7 @@ export default function StorefrontSettings({client,storeId,storeName}:{client:Su
   void Promise.all([
    client.from('storefront_settings').select('slug,title,description,accent_color,enabled').eq('store_id',storeId).maybeSingle(),
    client.from('products').select('id,name').eq('store_id',storeId).order('name'),
-   client.from('storefront_products').select('product_id').eq('store_id',storeId)
+   client.from('storefront_products').select('product_id').eq('store_id',storeId).eq('published',true)
   ]).then(([settings,items,visibility])=>{
    if(!active)return;
    if(settings.error||items.error||visibility.error){setStatus('Unable to load storefront configuration. Apply migration 022 and verify your store permissions.');return}
