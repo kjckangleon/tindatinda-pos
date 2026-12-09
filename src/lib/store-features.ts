@@ -2,6 +2,7 @@ import {useEffect,useState} from 'react';
 import type {SupabaseClient} from '@supabase/supabase-js';
 
 export const OPTIONAL_FEATURES = [
+ {key:'online_storefront',label:'Online storefront'},
  {key:'expense_tracking',label:'Expense tracking'},
  {key:'receivables',label:'Unpaid sales & collections'},
  {key:'advanced_analytics',label:'Advanced analytics'},
@@ -15,7 +16,7 @@ export const OPTIONAL_FEATURES = [
 export type OptionalFeatureKey=typeof OPTIONAL_FEATURES[number]['key'];
 export type FeatureRow={feature_key:string;enabled:boolean};
 export function resolveStoreFeatures(rows:readonly FeatureRow[]):Record<OptionalFeatureKey,boolean>{
- const values=Object.fromEntries(OPTIONAL_FEATURES.map(({key})=>[key,true])) as Record<OptionalFeatureKey,boolean>;
+ const values=Object.fromEntries(OPTIONAL_FEATURES.map(({key})=>[key,key!=='online_storefront'])) as Record<OptionalFeatureKey,boolean>;
  for(const row of rows){
   if(OPTIONAL_FEATURES.some(f=>f.key===row.feature_key)&&typeof row.enabled==='boolean')values[row.feature_key as OptionalFeatureKey]=row.enabled;
  }
