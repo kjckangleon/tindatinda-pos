@@ -146,3 +146,7 @@ Super Admin can save per-store optional feature flags in `store_feature_settings
 ## Storefront pilot (migration 022)
 
 All tenants share a reusable read-only catalog at `/shop/:slug`. Managers and Super Admin can customize a tenant's slug, title, description, accent color and explicitly published products from Inventory / Super Admin. Publishing requires **both** the `online_storefront` feature flag in Super Admin and the storefront's own enabled setting; both default off. Anonymous visitors see only published product name, price, photo path and in-stock boolean via `public_storefront` RPC. There is no public access to raw inventory tables, checkout, stock quantities, or customer data. This pilot does **not** support cart, orders, payment or stock reservation. Existing physical POS checkout is unchanged. Apply migration `022_storefront_pilot.sql` before using the editor.
+
+## YeloGo sale void pilot (migration 023)
+
+YeloGo owners/managers and platform admins may void standard POS sales from Sales Reports, requiring a reason. `void_pos_sale` is restricted to YeloGo on the server, locks the sale and product rows, restores stock atomically, logs `sale_void` inventory movements and an immutable audit row, and prevents repeated voids. Voided sales remain in receipts and exports but are excluded from active sales totals. Any physical cash refund is handled outside the POS and must be confirmed by staff. Existing checkout remains unchanged. Other tenants and cashiers cannot void. Apply migration 023 before enabling the UI.
